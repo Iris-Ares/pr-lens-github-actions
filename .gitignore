@@ -7,4 +7,7 @@ node_modules/
 .bun-cache/
 coverage/
 evals/results/
-# dist/ is intentionally committed — Node GitHub Actions run from the tagged dist bundle
+# dist/ is gitignored on main; the release workflow builds and commits it on
+# top of the tagged commit (see .github/workflows/release.yml). Consumers
+# pin @v0.x.y or @v0 — both resolve to tag-commits that include the bundle.
+dist/
