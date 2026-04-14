@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.bun-cache/
+coverage/
+evals/results/
+dist/
+# dist/ is intentionally committed — Node GitHub Actions run from the tagged dist bundle

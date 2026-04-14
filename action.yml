@@ -1,0 +1,43 @@
+name: 'PR-Lens'
+description: 'Business-context-aware Verify Checklist for your PRs. BYO LLM (any OpenAI-compatible endpoint).'
+author: 'Iris-Ares'
+branding:
+  icon: 'eye'
+  color: 'white'
+inputs:
+  llm-base-url:
+    description: 'OpenAI-compatible endpoint (e.g. https://api.openai.com/v1, https://api.deepseek.com/v1, https://ai-gateway.vercel.sh/v1).'
+    required: true
+  llm-api-key:
+    description: 'API key for the endpoint. Will be masked via ::add-mask::.'
+    required: true
+  llm-model:
+    description: 'Model identifier at the endpoint, e.g. "gpt-4o", "deepseek-chat", "anthropic/claude-sonnet-4-5".'
+    required: true
+  github-token:
+    description: 'Token used to read the PR and write the sticky comment. Defaults to the job token.'
+    required: false
+    default: ${{ github.token }}
+  memory-path:
+    description: 'Path (repo-relative) to the business memory markdown the agent reads and proposes patches to.'
+    required: false
+    default: '.pr-lens/business.md'
+  max-files:
+    description: 'Cap on number of changed files passed to the agent.'
+    required: false
+    default: '50'
+  max-diff-tokens:
+    description: 'Soft cap (estimated tokens) on the compressed diff added to the prompt.'
+    required: false
+    default: '15000'
+  step-budget:
+    description: 'Hard cap on agent tool-call steps before finalization.'
+    required: false
+    default: '12'
+  comment-marker:
+    description: 'HTML comment used to identify the sticky comment across runs. Do not change unless you want a fresh comment.'
+    required: false
+    default: '<!-- pr-lens:main -->'
+runs:
+  using: 'node20'
+  main: 'dist/index.js'

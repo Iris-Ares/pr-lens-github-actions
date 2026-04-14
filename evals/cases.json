@@ -1,0 +1,15 @@
+{
+  "$schema_note": "Each case: { id (kebab-case, unique), pr (full GitHub URL or owner/repo#N), notes (free text shown in summary). Add or remove entries freely — use any real public PR URL.",
+  "cases": [
+    {
+      "id": "ky-json-empty-response",
+      "pr": "https://github.com/sindresorhus/ky/pull/854",
+      "notes": "Behaviour change: .json() now throws on empty responses. Meaningful business-layer impact; small surface."
+    },
+    {
+      "id": "ky-docs-typos",
+      "pr": "https://github.com/sindresorhus/ky/pull/852",
+      "notes": "Docs-only PR. Checklist should be short — tests that the agent recognises non-business diffs."
+    }
+  ]
+}

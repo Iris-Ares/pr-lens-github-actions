@@ -1,0 +1,51 @@
+name: Release
+
+# Triggered when you push a semver tag like v0.1.0. Builds dist/index.js
+# (intentionally gitignored on main), commits it on top of the tagged commit,
+# and force-updates both the exact tag (v0.1.0) and the floating major-version
+# alias (v0). Consumers reference @v0 or @v0.1.0 — both resolve to a commit
+# that contains the built bundle.
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - run: bun run build
+
+      - name: Commit dist and re-point tags
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f dist/
+          git commit -m "release ${GITHUB_REF_NAME} (dist bundle)"
+
+          TAG="${GITHUB_REF_NAME}"          # e.g. v0.1.0
+          MAJOR="${TAG%%.*}"                # v0.1.0 -> v0
+
+          git tag -f "$TAG"
+          git tag -f "$MAJOR"
+          git push origin "$TAG"   --force
+          git push origin "$MAJOR" --force
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true

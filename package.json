@@ -1,0 +1,32 @@
+{
+  "name": "pr-lens",
+  "version": "0.1.0",
+  "description": "Business-context-aware Verify Checklist GitHub Action. BYO LLM.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test",
+    "build": "bun build src/index.ts --target=node --format=esm --minify --outfile=dist/index.js",
+    "build:dev": "bun build src/index.ts --target=node --format=esm --outfile=dist/index.js",
+    "local-run": "bun scripts/local-run.ts",
+    "evals": "bun scripts/run-evals.ts"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "@actions/github": "^6.0.0",
+    "@ai-sdk/openai-compatible": "^1.0.0",
+    "@qraftr/json-repair": "^0.2.2",
+    "ai": "^6.0.0",
+    "fast-glob": "^3.3.3",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.1.14",
+    "@types/node": "^20.17.0",
+    "typescript": "^5.7.0"
+  }
+}
