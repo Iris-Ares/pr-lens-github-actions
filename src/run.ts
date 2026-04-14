@@ -87,9 +87,10 @@ export async function run(): Promise<void> {
   );
 
   const model = buildModel({
-    baseUrl: config.llmBaseUrl,
+    provider: config.llmProvider,
     apiKey: config.llmApiKey,
     modelId: config.llmModel,
+    baseUrl: config.llmBaseUrl,
   });
 
   const agentResult = await log.group('Agent run', async () =>

@@ -18,8 +18,15 @@
   "dependencies": {
     "@actions/core": "^1.11.1",
     "@actions/github": "^6.0.0",
-    "@ai-sdk/openai-compatible": "^1.0.0",
-    "@qraftr/json-repair": "^0.2.2",
+    "@ai-sdk/anthropic": "^3.0.0",
+    "@ai-sdk/deepseek": "^2.0.0",
+    "@ai-sdk/google": "^3.0.0",
+    "@ai-sdk/groq": "^3.0.0",
+    "@ai-sdk/mistral": "^3.0.0",
+    "@ai-sdk/openai": "^3.0.0",
+    "@ai-sdk/openai-compatible": "^2.0.0",
+    "@ai-sdk/xai": "^3.0.0",
+    "@openrouter/ai-sdk-provider": "^2.0.0",
     "ai": "^6.0.0",
     "fast-glob": "^3.3.3",
     "zod": "^3.24.0"

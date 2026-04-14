@@ -18,6 +18,6 @@ jobs:
       - name: Run PR-Lens on itself
         uses: ./
         with:
-          llm-base-url: ${{ secrets.LLM_BASE_URL }}
+          llm-provider: ${{ vars.LLM_PROVIDER || 'openai' }}
           llm-api-key: ${{ secrets.LLM_API_KEY }}
           llm-model: ${{ vars.LLM_MODEL || 'gpt-4o-mini' }}

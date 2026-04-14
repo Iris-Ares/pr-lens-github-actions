@@ -7,5 +7,4 @@ node_modules/
 .bun-cache/
 coverage/
 evals/results/
-dist/
 # dist/ is intentionally committed — Node GitHub Actions run from the tagged dist bundle
