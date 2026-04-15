@@ -7,9 +7,14 @@
  * because PR_LENS_DRY_RUN is set automatically in this entry.
  *
  * Required env:
- *   LLM_BASE_URL   OpenAI-compatible endpoint
- *   LLM_API_KEY    API key for that endpoint
- *   LLM_MODEL      model identifier at the endpoint
+ *   LLM_PROVIDER   one of: openai, anthropic, deepseek, google, groq,
+ *                  mistral, xai, openrouter, openai-compatible
+ *   LLM_API_KEY    API key for the selected provider
+ *   LLM_MODEL      provider-native model identifier
+ *
+ * Conditionally required env:
+ *   LLM_BASE_URL   base URL for the endpoint. Required ONLY when
+ *                  LLM_PROVIDER=openai-compatible.
  *
  * Optional env:
  *   GITHUB_TOKEN   any GitHub PAT. Optional for public PRs — without one we
@@ -23,15 +28,21 @@
  *   bun scripts/local-run.ts https://github.com/<owner>/<repo>/pull/<pr-number>
  *
  * Examples:
- *   LLM_BASE_URL=https://api.openai.com/v1 \
+ *   LLM_PROVIDER=openai \
  *   LLM_API_KEY=sk-... \
- *   LLM_MODEL=gpt-4o \
+ *   LLM_MODEL=gpt-4.1 \
  *   bun scripts/local-run.ts vercel/ai#2000
  *
- *   LLM_BASE_URL=https://api.deepseek.com/v1 \
+ *   LLM_PROVIDER=deepseek \
  *   LLM_API_KEY=sk-... \
  *   LLM_MODEL=deepseek-chat \
  *   GITHUB_TOKEN=ghp_... \
+ *   bun scripts/local-run.ts https://github.com/sindresorhus/ky/pull/600
+ *
+ *   LLM_PROVIDER=openai-compatible \
+ *   LLM_BASE_URL=https://vllm.internal/v1 \
+ *   LLM_API_KEY=local \
+ *   LLM_MODEL=qwen2.5-7b \
  *   bun scripts/local-run.ts https://github.com/sindresorhus/ky/pull/600
  */
 
@@ -95,9 +106,10 @@ async function fetchPullRequest(t: PrTarget, token: string | undefined): Promise
 
 async function main() {
   // Validate LLM env up front so users don't wait through a GitHub fetch first.
-  requireEnv('LLM_BASE_URL');
+  const provider = requireEnv('LLM_PROVIDER');
   requireEnv('LLM_API_KEY');
   requireEnv('LLM_MODEL');
+  if (provider === 'openai-compatible') requireEnv('LLM_BASE_URL');
 
   const target = parseTarget(process.argv[2]);
   const token = process.env.GITHUB_TOKEN;
@@ -137,17 +149,19 @@ async function main() {
   process.env.PR_LENS_DRY_RUN = '1';
 
   // Mirror env vars into INPUT_* form for @actions/core's getInput().
-  setInput('llm-base-url', process.env.LLM_BASE_URL);
+  setInput('llm-provider', process.env.LLM_PROVIDER);
   setInput('llm-api-key', process.env.LLM_API_KEY);
   setInput('llm-model', process.env.LLM_MODEL);
+  setInput('llm-base-url', process.env.LLM_BASE_URL);
   if (token) setInput('github-token', token);
   if (process.env.MEMORY_PATH) setInput('memory-path', process.env.MEMORY_PATH);
   if (process.env.MAX_FILES) setInput('max-files', process.env.MAX_FILES);
   if (process.env.MAX_DIFF_TOKENS) setInput('max-diff-tokens', process.env.MAX_DIFF_TOKENS);
   if (process.env.STEP_BUDGET) setInput('step-budget', process.env.STEP_BUDGET);
 
+  const baseHint = process.env.LLM_BASE_URL ? ` base=${process.env.LLM_BASE_URL}` : '';
   console.log(
-    `[local-run] target=${target.owner}/${target.repo}#${target.number} model=${process.env.LLM_MODEL} base=${process.env.LLM_BASE_URL} dry-run=ON`,
+    `[local-run] target=${target.owner}/${target.repo}#${target.number} provider=${process.env.LLM_PROVIDER} model=${process.env.LLM_MODEL}${baseHint} dry-run=ON`,
   );
 
   const { run } = await import('../src/run.ts');

@@ -1,19 +1,45 @@
 import * as core from '@actions/core';
 import { z } from 'zod';
 
-export const ConfigSchema = z.object({
-  llmBaseUrl: z.string().url(),
-  llmApiKey: z.string().min(1),
-  llmModel: z.string().min(1),
-  // Empty token is allowed for local dry-run against public PRs; when empty,
-  // Octokit runs unauthenticated (read-only, rate-limited).
-  githubToken: z.string(),
-  memoryPath: z.string().min(1).default('.pr-lens/business.md'),
-  maxFiles: z.number().int().positive().default(50),
-  maxDiffTokens: z.number().int().positive().default(15_000),
-  stepBudget: z.number().int().positive().default(12),
-  commentMarker: z.string().min(1).default('<!-- pr-lens:main -->'),
-});
+export const PROVIDER_NAMES = [
+  'openai',
+  'anthropic',
+  'deepseek',
+  'google',
+  'groq',
+  'mistral',
+  'xai',
+  'openrouter',
+  'openai-compatible',
+] as const;
+
+export type ProviderName = (typeof PROVIDER_NAMES)[number];
+
+export const ConfigSchema = z
+  .object({
+    llmProvider: z.enum(PROVIDER_NAMES),
+    llmApiKey: z.string().min(1),
+    llmModel: z.string().min(1),
+    // Only meaningful for the 'openai-compatible' provider. Required in that case.
+    llmBaseUrl: z.string().url().optional(),
+    // Empty token is allowed for local dry-run against public PRs; when empty,
+    // Octokit runs unauthenticated (read-only, rate-limited).
+    githubToken: z.string(),
+    memoryPath: z.string().min(1).default('.pr-lens/business.md'),
+    maxFiles: z.number().int().positive().default(50),
+    maxDiffTokens: z.number().int().positive().default(15_000),
+    stepBudget: z.number().int().positive().default(12),
+    commentMarker: z.string().min(1).default('<!-- pr-lens:main -->'),
+  })
+  .superRefine((cfg, ctx) => {
+    if (cfg.llmProvider === 'openai-compatible' && !cfg.llmBaseUrl) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['llmBaseUrl'],
+        message: "llm-base-url is required when llm-provider is 'openai-compatible'",
+      });
+    }
+  });
 
 export type Config = z.infer<typeof ConfigSchema>;
 
@@ -33,10 +59,12 @@ export function loadConfig(): Config {
   const llmApiKey = core.getInput('llm-api-key', { required: true });
   core.setSecret(llmApiKey);
 
+  const rawBaseUrl = core.getInput('llm-base-url');
   const raw = {
-    llmBaseUrl: core.getInput('llm-base-url', { required: true }),
+    llmProvider: core.getInput('llm-provider', { required: true }),
     llmApiKey,
     llmModel: core.getInput('llm-model', { required: true }),
+    llmBaseUrl: rawBaseUrl ? rawBaseUrl : undefined,
     githubToken: core.getInput('github-token') || process.env.GITHUB_TOKEN || '',
     memoryPath: core.getInput('memory-path') || '.pr-lens/business.md',
     maxFiles: intInput('max-files', 50),
