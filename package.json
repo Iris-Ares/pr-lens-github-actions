@@ -23,11 +23,11 @@
     "@ai-sdk/google": "^3.0.155",
     "@ai-sdk/groq": "^3.0.86",
     "@ai-sdk/mistral": "^3.0.85",
-    "@ai-sdk/openai": "^3.0.149",
+    "@ai-sdk/openai": "^3.0.150",
     "@ai-sdk/openai-compatible": "^2.0.96",
     "@ai-sdk/xai": "^3.0.156",
     "@openrouter/ai-sdk-provider": "^2.10.0",
-    "ai": "^6.0.347",
+    "ai": "^6.0.348",
     "fast-glob": "^3.3.3",
     "zod": "^3.24.0"
   },
